@@ -262,6 +262,8 @@ history:
 3. 展开 **Run WeRead Bot** 步骤查看详细日志
 4. 在页面底部 **Artifacts** 区域下载 `weread-runtime-<run_id>`，查看 `logs/weread.log` 和 `logs/run-history.json`
 
+Cookie 刷新成功时，日志只记录结果，登录密钥不会写入日志。
+
 ### 运行状态
 
 - ✅ **成功**: 阅读任务正常完成

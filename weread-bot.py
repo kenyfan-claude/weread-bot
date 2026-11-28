@@ -3585,7 +3585,7 @@ class WeReadSessionManager:
                 return False
 
             self.cookies['wr_skey'] = new_skey
-            logging.info(f"✅ Cookie刷新成功，新密钥: {new_skey[:8]}***")
+            logging.info("✅ Cookie刷新成功")
             return True
 
         except Exception as e:
