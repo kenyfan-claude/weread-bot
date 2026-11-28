@@ -2211,13 +2211,16 @@ class NotificationService:
                 response = requests.post(url, **request_kwargs)
 
                 response.raise_for_status()
+                if service_name == "钉钉" and not self._check_dingtalk_response(response):
+                    return False
                 logging.info(f"✅ {service_name}通知发送成功")
                 return True
 
             except Exception as e:
+                detail = type(e).__name__ if service_name == "钉钉" else str(e)
                 logging.error(
                     f"❌ {service_name}通知发送失败 "
-                    f"(尝试 {attempt + 1}/{max_retries}): {e}"
+                    f"(尝试 {attempt + 1}/{max_retries}): {detail}"
                 )
                 if attempt < max_retries - 1:
                     time.sleep(random.randint(5, 15))
@@ -2415,6 +2418,43 @@ class NotificationService:
             }
 
         return self._send_http_notification(config["webhook_url"], data, "企业微信")
+
+    @staticmethod
+    def _check_dingtalk_response(response: Any) -> bool:
+        try:
+            result = response.json()
+        except ValueError:
+            logging.error("❌ 钉钉返回无法解析的回执")
+            return False
+
+        if not isinstance(result, dict):
+            logging.error("❌ 钉钉回执格式无效")
+            return False
+
+        code = str(result.get("errcode", ""))
+        if code == "0":
+            logging.info("钉钉接口已接受消息 (errcode=0)")
+            return True
+
+        if not re.fullmatch(r"-?[0-9]{1,9}", code):
+            logging.error("❌ 钉钉回执缺少有效的 errcode")
+            return False
+
+        if code == "310000":
+            message = str(result.get("errmsg", "")).lower()
+            reasons = (
+                ("keywords not in content", "缺少机器人安全关键词"),
+                ("invalid timestamp", "签名时间戳无效"),
+                ("sign not match", "机器人签名校验失败"),
+                ("not in whitelist", "发送端 IP 不在白名单"),
+            )
+            for fragment, reason in reasons:
+                if fragment in message:
+                    logging.error("❌ 钉钉拒绝消息 (errcode=%s)：%s", code, reason)
+                    return False
+
+        logging.error("❌ 钉钉拒绝消息 (errcode=%s)", code)
+        return False
 
     def _send_dingtalk(self, message: str, config: Dict[str, Any]) -> bool:
         """发送钉钉通知"""
