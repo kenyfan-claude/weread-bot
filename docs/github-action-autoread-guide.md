@@ -187,14 +187,12 @@ curl 'https://weread.qq.com/web/book/read' -H 'cookie: wr_skey=user2; ...' --dat
 
 #### 定时触发（可选）
 
-Fork 后默认不会自动定时运行，因为仓库中的 `.github/workflows/auto-reading.yml` 仍然把 `schedule` 注释掉了。若希望自动定时运行，必须先取消该注释，再按需要调整 cron 表达式：
+本仓库在 `.github/workflows/auto-reading.yml` 中设置每天北京时间 16:02 触发。表达式按 UTC 填写，08:02 UTC 对应北京时间 16:02。
 
 ```yaml
 on:
-  # 取消注释以下行启用定时触发
   schedule:
-    - cron: '0 0 * * *'    # UTC 00:00 = 北京时间 08:00
-    - cron: '0 12 * * *'   # UTC 12:00 = 北京时间 20:00
+    - cron: '2 8 * * *'
 ```
 
 ## ⚙️ 配置参数说明
@@ -267,8 +265,8 @@ Cookie 刷新成功时，日志只记录结果，登录密钥不会写入日志�
 ### 运行状态
 
 - GitHub Actions 页面显示作业的执行结论。
-- 在 `Run WeRead Bot` 的运行摘要中核对 `最终状态`、`成功请求` 和 `总阅读时长`。Cookie 刷新失败时，GitHub 作业可能仍显示成功。
-- 钉钉接口返回 `errcode=0` 时，日志记录通知发送成功。接口拒绝时，日志记录错误码和可识别的原因。群内实际收信以钉钉消息为准。
+- 在 `Run WeRead Bot` 的运行摘要中核对 `最终状态`、`成功请求` 和 `总阅读时长`。即时模式下所有账号失败时，程序返回非零退出码，GitHub 作业随之标记失败。
+- 钉钉接口返回 `errcode=0` 时，日志记录通知发送成功。接口拒绝时，日志记录错误码和可识别的原因。群内实际收信以钉钉消息为准。Actions 发送的钉钉消息带有对应的运行编号。
 
 ### 最近一次巡检
 
@@ -302,7 +300,7 @@ A: 是的，GitHub 免费账户每月有 2000 分钟的 Actions 使用时间。�
 
 ### Q: 如何设置定时运行？
 
-A: 先取消 `.github/workflows/auto-reading.yml` 中 `schedule` 部分的注释，并根据需要调整 cron 表达式。注意时间为 UTC 时间。如果你 fork 后不想继续改代码，但想调整默认阅读时长，可以额外配置仓库 Secret `TARGET_DURATION`，例如 `5-10`。
+A: 在 `.github/workflows/auto-reading.yml` 的 `schedule` 中修改 UTC cron 表达式。如果你 fork 后不想继续改代码，但想调整默认阅读时长，可以额外配置仓库 Secret `TARGET_DURATION`，例如 `5-10`。
 
 ### Q: GitHub Actions 里的执行历史保存在哪里？
 

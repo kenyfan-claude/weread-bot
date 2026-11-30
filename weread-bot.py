@@ -2462,6 +2462,10 @@ class NotificationService:
             logging.error("❌ 钉钉Webhook URL未配置")
             return False
 
+        run_number = os.getenv("GITHUB_RUN_NUMBER", "")
+        if os.getenv("GITHUB_ACTIONS") == "true" and run_number.isascii() and run_number.isdecimal():
+            message = f"运行来源：GitHub Actions #{run_number}\n\n{message}"
+
         # 钉钉支持text、markdown、link等格式
         msg_type = config.get("msg_type", "text")
         
@@ -4472,7 +4476,7 @@ async def _validate_curl_configs(config: WeReadConfig):
     logging.info("✅ 所有CURL配置验证通过")
 
 
-async def main():
+async def main() -> int:
     """主函数"""
     # 解析命令行参数
     args = parse_arguments()
@@ -4500,7 +4504,7 @@ async def main():
     if required_deps:
         print(f"❌ 缺少依赖: {', '.join(required_deps)}")
         print("请安装: pip install -r requirements.txt")
-        return
+        return 1
 
     curl_validated = False
 
@@ -4515,7 +4519,7 @@ async def main():
             if history:
                 last_record = history[-1]
             print(format_last_run_summary(last_record))
-            return
+            return 0
 
         # 使用配置设置日志
         setup_logging(config.logging, verbose=args.verbose)
@@ -4545,7 +4549,7 @@ async def main():
 
         if args.validate_config or args.dry_run:
             logging.info("🧪 诊断模式结束，未启动阅读会话")
-            return
+            return 0
 
         # 创建并运行应用程序
         run_started = True
@@ -4562,9 +4566,15 @@ async def main():
                 run_summary=run_summary,
             )
         )
+        if config.startup_mode == "immediate" and (
+            not run_summary or run_summary.get("final_status") == "failed"
+        ):
+            return 1
+        return 0
 
     except KeyboardInterrupt:
         logging.info("👋 用户中断，程序退出")
+        return 130
     except Exception as e:
         error_msg = format_error_message("❌ 程序运行错误", e)
         logging.error(error_msg)
@@ -4591,7 +4601,7 @@ async def main():
             )
         except Exception:
             pass
+        return 1
 
 if __name__ == "__main__":
-    # 运行程序
-    asyncio.run(main())
+    raise SystemExit(asyncio.run(main()))

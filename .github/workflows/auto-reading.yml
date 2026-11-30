@@ -1,13 +1,9 @@
 name: Auto Reading Bot
 
 on:
-  # 定时触发 - Fork 后如需自动定时运行，请取消下方 schedule 注释
-  #schedule:
-  #   - cron: '55 10 * * *'    # UTC 00:00 = 北京时间 18:35
-  #   - cron: '0 12 * * *'     # UTC 12:00 = 北京时间 20:00
+  # GitHub Actions 默认使用 UTC，08:02 UTC 对应北京时间 16:02。
   schedule:
-    - cron: '02 16 * * *'
-      timezone: 'Asia/Shanghai'
+    - cron: '2 8 * * *'
   
   # 拉取请求触发，用于测试阅读
   pull_request:
