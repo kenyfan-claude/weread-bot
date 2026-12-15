@@ -1,9 +1,10 @@
 name: Auto Reading Bot
 
 on:
-  # GitHub Actions 默认使用 UTC，08:02 UTC 对应北京时间 16:02。
+  # 每天北京时间 16:02，使用 GitHub Actions 的时区配置。
   schedule:
-    - cron: '2 8 * * *'
+    - cron: '2 16 * * *'
+      timezone: 'Asia/Shanghai'
   
   # 拉取请求触发，用于测试阅读
   pull_request:

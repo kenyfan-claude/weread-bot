@@ -187,12 +187,13 @@ curl 'https://weread.qq.com/web/book/read' -H 'cookie: wr_skey=user2; ...' --dat
 
 #### 定时触发（可选）
 
-本仓库在 `.github/workflows/auto-reading.yml` 中设置每天北京时间 16:02 触发。表达式按 UTC 填写，08:02 UTC 对应北京时间 16:02。
+本仓库在 `.github/workflows/auto-reading.yml` 中设置每天北京时间 16:02 触发。通过 GitHub Actions 的 Asia/Shanghai 时区解释 cron，实际启动时间可能因 GitHub 调度负载而延迟。
 
 ```yaml
 on:
   schedule:
-    - cron: '2 8 * * *'
+    - cron: '2 16 * * *'
+      timezone: 'Asia/Shanghai'
 ```
 
 ## ⚙️ 配置参数说明
@@ -300,7 +301,7 @@ A: 是的，GitHub 免费账户每月有 2000 分钟的 Actions 使用时间。�
 
 ### Q: 如何设置定时运行？
 
-A: 在 `.github/workflows/auto-reading.yml` 的 `schedule` 中修改 UTC cron 表达式。如果你 fork 后不想继续改代码，但想调整默认阅读时长，可以额外配置仓库 Secret `TARGET_DURATION`，例如 `5-10`。
+A: 在 `.github/workflows/auto-reading.yml` 的 `schedule` 中修改 cron 表达式及其时区。如果你 fork 后不想继续改代码，但想调整默认阅读时长，可以额外配置仓库 Secret `TARGET_DURATION`，例如 `5-10`。
 
 ### Q: GitHub Actions 里的执行历史保存在哪里？
 
